@@ -16,4 +16,11 @@ biy dealt 2
 1. ymar ch delgetseer orson tohirhson baih responsive-tei baih heregtei. 
 2. animationtoi baih heregtei. web iin undsen zorilgo, butsetstei holbootoi tohiromjtoi animationtoi baina. 
 3. javascript ashiglaad dynamic bolgono. 
-4. ajax, php + MySQL 
+4. ajax, php + MySQL
+
+---
+Нэмэлт хуудсууд (зөвхөн HTML + CSS):
+- temp.html — CPU/GPU температурын тооцоо (CSS radio + calc()).
+- showcase.html — угсарсан PC галерей. Өөрийн зургаа images/showcase/pc-1.jpg ... pc-N.jpg нэрээр хийвэл автоматаар харагдана.
+- shop.html — онлайн дэлгүүр: сагс, нийт дүн (CSS counter), захиалга (mailto).
+- css/extra.css — дээрх гурван хуудасны стиль.
