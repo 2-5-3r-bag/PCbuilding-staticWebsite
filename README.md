@@ -1,4 +1,4 @@
-# Hello my name is Arigbukh. Apparently I am developing this PCbuilding_staticWebsite. 
+# Hello this project name is PCbuilding_staticWebsite. 
 
 biy dealt 1-iin durmuud. 
 
