@@ -1,0 +1,180 @@
+/* PC Угсрагч — Лаб 4: олон давхаргат хөдөлгөөнт дүрслэл (contact.html)
+   Зөвхөн CSS. JavaScript ашиглаагүй.
+   Хөдөлгөөн нь голдуу transform, opacity-оор хийгдэнэ (GPU-д тохиромжтой). */
+
+/* ───────── 1. Дүр зураг (scene) ───────── */
+.scene { margin: 0; }
+.scene-stage {
+  position: relative;
+  height: clamp(250px, 34vw, 380px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: #06060f;
+  box-shadow: var(--shadow-card);
+}
+.scene figcaption {
+  margin-top: 8px; padding: 0 4px;
+  font-size: 12.5px; line-height: 1.55; color: var(--muted); font-weight: 500;
+}
+
+/* ───────── 2. Орчны өнгөний мөчлөг (opacity, 18 сек) ─────────
+   Гурван өнгө (ягаан → цэнхэр → ногоон) 6 секунд тутам солигдоно.
+   animation-delay-ийн сөрөг утга нь гурвууланг нь нэг мөчлөгийн өөр цэгээс эхлүүлнэ. */
+.mood { position: absolute; inset: 0; opacity: 0; animation: moodcycle 18s ease-in-out infinite; will-change: opacity; }
+div.mood { background:
+  radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, var(--c) 55%, transparent), transparent 70%),
+  radial-gradient(40% 60% at 85% 10%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%); }
+.m1 { --c: #ff3d7f; animation-delay: 0s; }
+.m2 { --c: #25c8ff; animation-delay: -12s; }
+.m3 { --c: #34e0a1; animation-delay: -6s; }
+@keyframes moodcycle {
+  0%, 28% { opacity: 1; }
+  38%, 90% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* ───────── 3. Давхарга бүрийн хурд (parallax) ─────────
+   Давхарга бүр нэг "хавтан" (--tile) өргөнөөр зүүн тийш гулсаад эхлэлдээ буцна —
+   хавтан давтагддаг тул үсрэлтгүй, тасралтгүй харагдана.
+     холын давхарга  : 800px / 100s ≈  8 px/с   (хамгийн удаан)
+     дунд давхарга   : 640px /  32s ≈ 20 px/с
+     ойрын давхарга  : 480px /   8s ≈ 60 px/с   (хамгийн хурдан) */
+.layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.layer .track {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: calc(100% + var(--tile));
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: var(--tile) var(--h, 360px);
+  animation: drift var(--t) linear infinite;
+  will-change: transform;
+}
+@keyframes drift { to { transform: translate3d(calc(var(--tile) * -1), 0, 0); } }
+.layer-far  { --tile: 800px; --t: 100s; opacity: .9; }
+.layer-mid  { --tile: 640px; --t: 32s;  opacity: .85; }
+.layer-near { --tile: 480px; --t: 8s;   z-index: 3; }
+.layer-far  .track { background-image: url("../images/contact-animation/layer-far.svg"); }
+.layer-mid  .track { background-image: url("../images/contact-animation/layer-mid.svg"); }
+.layer-near .track { background-image: url("../images/contact-animation/layer-near.svg"); animation-delay: -3s; }
+
+/* ───────── 4. Ширээ ба гол объект ───────── */
+.desk {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 11%;
+  background: linear-gradient(180deg, #181b46, #0b0c20);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -10px 24px -12px rgba(139, 92, 246, .5);
+}
+.pc {
+  position: absolute; left: 50%; bottom: 9%;
+  height: 86%; aspect-ratio: 260 / 320;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.pc-bob, .pc-svg { display: block; width: 100%; height: 100%; }
+/* хөвөх хөдөлгөөн (translateY) */
+.pc-bob { animation: bob 4s ease-in-out infinite alternate; will-change: transform; }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+/* түр зуурын доргилт — 9 сек тутамд богино хугацаанд (унтаж-асах мэт) */
+.pc-svg { animation: hum 9s linear infinite; animation-delay: 1.5s; transform-origin: 50% 100%; }
+@keyframes hum {
+  0%, 84%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
+  86% { transform: translate3d(-1.5px, 0, 0) rotate(-.4deg); }
+  88% { transform: translate3d(1.5px, 0, 0) rotate(.4deg); }
+  90% { transform: translate3d(-1.2px, 0, 0) rotate(-.3deg); }
+  92% { transform: translate3d(1.2px, 0, 0) rotate(.3deg); }
+  94% { transform: translate3d(-.6px, 0, 0) rotate(0); }
+  96% { transform: translate3d(.6px, 0, 0) rotate(0); }
+}
+/* сүүдэр: объект дээшлэхэд жижгэрч, бүдгэрнэ */
+.pc-shadow {
+  position: absolute; left: 6%; right: 6%; bottom: -2%; height: 8%;
+  border-radius: 50%; background: rgba(0, 0, 0, .65); filter: blur(5px);
+  animation: shadow 4s ease-in-out infinite alternate;
+}
+@keyframes shadow { from { transform: scaleX(1); opacity: .75; } to { transform: scaleX(.88); opacity: .45; } }
+
+/* сэнсний эргэлт */
+.spin { transform-box: fill-box; transform-origin: center; animation: spin 1.4s linear infinite; will-change: transform; }
+.spin-b { animation-duration: 1.9s; animation-direction: reverse; }
+.spin-fast { animation-duration: .9s; }
+.spin-a { animation-delay: -.5s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* RGB гэрэл (орчны өнгөтэй ижил мөчлөг) ба асалтын LED */
+.pc .mood { will-change: opacity; }
+.led { animation: blink 2.4s ease-in-out infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* ───────── 5. Тайлбар чип (бичвэр уншигдахуйц, хөдөлгөөнгүй) ───────── */
+.scene-chip {
+  position: absolute; left: 12px; bottom: 12px; z-index: 5;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: 999px;
+  background: rgba(10, 11, 24, .92); border: 1px solid var(--border-strong);
+  color: var(--page-fg); font-size: 12.5px; font-weight: 700;
+  animation: chipin .6s cubic-bezier(.16, 1, .3, 1) .5s both;
+}
+.scene-led { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: blink 2.4s ease-in-out infinite; }
+@keyframes chipin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ───────── 6. Товч, холбоос, талбарын hover / focus transition ───────── */
+.send-btn { position: relative; transition: transform .18s ease, filter .18s ease; }
+.send-btn::after {            /* гэрэл — зөвхөн opacity-гаар солигдоно */
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--accent), 0 8px 22px -6px var(--accent);
+  opacity: 0; transition: opacity .2s ease;
+}
+.send-btn:hover, .send-btn:focus-visible { transform: translateY(-2px); }
+.send-btn:hover::after, .send-btn:focus-visible::after { opacity: .9; }
+.send-btn:active { transform: translateY(0) scale(.97); }
+.send-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.advice li { transition: transform .2s ease, border-color .2s ease, background-color .2s ease; }
+.advice li:hover, .advice li:focus-within { transform: translateX(4px); border-color: var(--accent); }
+.advice a { position: relative; color: var(--accent); text-decoration: none; transition: color .2s ease; }
+.advice a::after {            /* доогуур зураас scaleX-ээр гүйнэ */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+}
+.advice a:hover, .advice a:focus-visible { color: #fff; }
+.advice a:hover::after, .advice a:focus-visible::after { transform: scaleX(1); }
+.advice a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+form .input { transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+form .input:focus { transform: translateY(-1px); }
+
+/* ───────── 7. Responsive ───────── */
+@media (max-width: 760px) {
+  .scene-stage { height: 270px; }
+  .pc { height: 80%; bottom: 10%; }
+  .scene-chip { left: 8px; right: 8px; bottom: 8px; justify-content: center; font-size: 12px; padding: 6px 10px; }
+  .scene figcaption { font-size: 12px; }
+  .layer-near { opacity: .8; }
+}
+@media (max-width: 400px) {
+  .scene-stage { height: 250px; }
+  .pc { height: 74%; }
+  .layer-mid { opacity: .6; }
+}
+/* style.css дахь html{min-width:1200px} нь жижиг дэлгэц дээр хэвтээ гүйлгэлт үүсгэдэг тул энэ хуудсанд цуцална */
+html { min-width: 0; }
+@media (max-width: 760px) {
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .topbar { padding: 10px 12px; }
+  .brand-text p { display: none; }
+}
+
+/* ───────── 8. prefers-reduced-motion ─────────
+   Тасралтгүй бүх хөдөлгөөнийг зогсоож, дүр зураг тогтмол (статик) харагдана.
+   Hover/focus-ийн шилжилт нь зөвхөн өнгө, гэрлийн (opacity) богино шилжилт болж багасна. */
+@media (prefers-reduced-motion: reduce) {
+  .mood, .layer .track, .pc-bob, .pc-svg, .pc-shadow, .spin, .led, .scene-led, .scene-chip { animation: none !important; }
+  .m1 { opacity: 1; }                      /* нэг өнгө тогтмол */
+  .scene-chip { opacity: 1; transform: none; }
+  .send-btn, .advice li, .advice a, .advice a::after, form .input { transition: color .01ms, border-color .01ms, opacity .01ms, box-shadow .01ms !important; }
+  .send-btn:hover, .send-btn:focus-visible, .advice li:hover, .advice li:focus-within, form .input:focus { transform: none; }
+  .advice a::after { transform: scaleX(1); opacity: 0; }
+  .advice a:hover::after, .advice a:focus-visible::after { opacity: 1; }
+  .will-change, .layer .track, .pc-bob, .spin { will-change: auto; }
+}

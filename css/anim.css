@@ -1,0 +1,108 @@
+/* NEW styles/animations go HERE (transform/opacity only). Do not edit style.css/theme.css. */
+
+/* ---------- keyframes ---------- */
+@keyframes pcb-spin{to{transform:rotate(360deg)}}
+@keyframes pcb-hue{from{filter:hue-rotate(0deg) saturate(1.35)}to{filter:hue-rotate(360deg) saturate(1.35)}}
+@keyframes pcb-ring{from{transform:scale(.5);opacity:.95}to{transform:scale(2.6);opacity:0}}
+@keyframes pcb-enter-next{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes pcb-enter-prev{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes pcb-enter-soft{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pcb-leave-next{to{opacity:0;transform:translateX(-40px)}}
+@keyframes pcb-leave-prev{to{opacity:0;transform:translateX(40px)}}
+@keyframes pcb-fade-out{to{opacity:0}}
+@keyframes pcb-li-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes pcb-pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes pcb-pill{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px var(--accent-soft)}}
+@keyframes pcb-nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes pcb-burst{0%,100%{transform:scaleY(1);filter:none}30%{transform:scaleY(4);filter:brightness(1.6) saturate(1.5)}}
+@keyframes pcb-tick{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- page enter / leave transitions ---------- */
+.fx-enter-next{animation:pcb-enter-next .5s cubic-bezier(.2,.8,.2,1) both}
+.fx-enter-prev{animation:pcb-enter-prev .5s cubic-bezier(.2,.8,.2,1) both}
+.fx-enter-soft{animation:pcb-enter-soft .55s cubic-bezier(.2,.8,.2,1) .08s both}
+.fx-leave-next{animation:pcb-leave-next .24s ease-in forwards}
+.fx-leave-prev{animation:pcb-leave-prev .24s ease-in forwards}
+.fx-leave{animation:pcb-fade-out .24s ease-in forwards}
+
+/* no transitions during the very first paint (JS removes the class) */
+.fx-boot *{transition:none!important}
+
+/* ---------- figure: install animation, fans, RGB ---------- */
+.step-figure{transition:transform .25s ease-out;will-change:transform}
+.new-part{cursor:pointer}
+.fx-ring{fill:none;stroke:var(--accent);stroke-width:3;transform-box:fill-box;transform-origin:center;
+  animation:pcb-ring .85s ease-out both;pointer-events:none}
+.fx-fans .spin{transform-box:view-box;animation:pcb-spin var(--fan-dur,1.4s) linear infinite}
+.fx-fans.fan-off .spin{animation:none}
+html[data-rgb="on"] .rgb{animation:pcb-hue 6s linear infinite}
+html[data-rgb="off"] .rgb{animation:none}
+html[data-rgb="off"] .topbar::after{animation-play-state:paused}
+.topbar.fx-burst::after{transform-origin:top;animation:pcb-burst 1.6s ease-out 2}
+
+/* ---------- controls under the figure ---------- */
+.fx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem;margin:.9rem 0 .4rem;padding:.65rem .8rem;
+  border:1px solid var(--border);border-radius:var(--radius-btn);background:var(--card-hover)}
+.fx-slide{display:flex;align-items:center;gap:.55rem;font-size:.85rem;color:var(--muted)}
+.fx-slide input{width:130px;accent-color:var(--accent);cursor:pointer}
+.fx-slide output{min-width:3ch;font-variant-numeric:tabular-nums;color:var(--page-fg);font-weight:700}
+.fx-rgb[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.fx-hint{flex-basis:100%;margin:0;font-size:.75rem;color:var(--muted)}
+.fx-replay[aria-busy="true"]{opacity:.55;pointer-events:none}
+
+/* ---------- mark step done ---------- */
+.fx-done-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin:.9rem 0 .2rem}
+.fx-done{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer}
+.fx-done svg{width:18px;height:18px;transform-origin:center}
+.fx-done[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.fx-done[aria-pressed="true"] svg{animation:pcb-tick .4s cubic-bezier(.3,1.6,.5,1) both}
+.fx-done[data-final="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.fx-count{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ---------- tips: scroll reveal ---------- */
+.fx-tip{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1);
+  transition-delay:calc(var(--d,0) * 110ms)}
+.fx-tip.in{opacity:1;transform:none}
+
+/* ---------- progress + pills ---------- */
+.progress-fill{transform-origin:left center}
+.progress-meta span{font-variant-numeric:tabular-nums}
+.step-pill{transition:transform .2s ease}
+.step-pill:hover{transform:translateY(-2px)}
+.step-pill[data-active="true"]{animation:pcb-pill 2.4s ease-in-out infinite}
+.step-pill.fx-nudge{animation:pcb-nudge .5s ease 2}
+
+/* ---------- checklist ---------- */
+.checklist-mini li{transition:opacity .4s ease,background-color .4s ease,box-shadow .4s ease}
+.checklist-mini li.fx-li{animation:pcb-li-in .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 55ms + 150ms)}
+.checklist-mini li[data-step]{cursor:pointer}
+.checklist-mini li[data-step]:hover{background:var(--card-hover)}
+.checklist-mini li[data-done="false"]{opacity:.55}
+.checklist-mini li[data-done="false"] svg{opacity:.3}
+.checklist-mini li svg path{stroke-dasharray:24;stroke-dashoffset:0;transition:stroke-dashoffset .5s ease .1s}
+.checklist-mini li[data-done="false"] svg path{stroke-dashoffset:24}
+.checklist-mini li[data-current="true"]{opacity:1;background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent);border-radius:10px}
+.checklist-mini li.fx-pop{animation:pcb-pop .6s ease}
+
+.fx-total{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--border);display:grid;gap:.45rem}
+.fx-total-row{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;font-size:.9rem}
+.fx-total-row b{font-family:var(--font-display);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.fx-muted{color:var(--muted);font-size:.8rem}
+.fx-total-bar{height:6px;border-radius:99px;background:var(--border);overflow:hidden}
+.fx-total-bar i{display:block;height:100%;background:var(--rgb,var(--accent));transform-origin:left center;
+  transform:scaleX(var(--p,0));transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.fx-reset{justify-self:start;margin-top:.3rem;font-size:.8rem}
+
+/* ---------- toast + confetti ---------- */
+.fx-toast{position:fixed;left:50%;bottom:24px;z-index:9998;max-width:min(92vw,520px);padding:.75rem 1.1rem;
+  border:1px solid var(--border-strong);border-radius:var(--radius-card);background:var(--panel-bg);color:var(--page-fg);
+  box-shadow:var(--shadow-pop);font-weight:700;text-align:center;
+  opacity:0;transform:translate(-50%,20px);transition:opacity .3s ease,transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.fx-toast.show{opacity:1;transform:translate(-50%,0)}
+.fx-confetti{position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .fx-tip{opacity:1;transform:none}
+}
